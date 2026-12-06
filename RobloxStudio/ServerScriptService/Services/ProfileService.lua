@@ -7,6 +7,7 @@ local ProfileService = {}
 local store = DataStoreService:GetDataStore("FamilyRoleplay_PlayerData_v1")
 local profiles = {}
 local loading = {}
+local loadSucceeded = {}
 local DEFAULT = {
     Cash = 500, Bank = 2500, Job = "Unemployed", JobXP = 0,
     HouseId = "", FamilyId = "", Vehicles = {}, Inventory = {},
@@ -40,8 +41,10 @@ function ProfileService.Load(player)
     local ok, err = pcall(function() data = store:GetAsync(key) end)
     if not ok then
         warn("[ProfileService] Load failed for", player.UserId, err)
-        data = nil
+        loading[player.UserId] = nil
+        return nil -- Never overwrite existing data after a failed read.
     end
+    loadSucceeded[player.UserId] = true
     if type(data) ~= "table" then data = clone(DEFAULT) end
     for k, v in pairs(DEFAULT) do if data[k] == nil then data[k] = clone(v) end end
     profiles[player.UserId] = data
@@ -59,7 +62,7 @@ end
 
 function ProfileService.Save(player)
     local data = profiles[player.UserId]
-    if not data then return false end
+    if not data or not loadSucceeded[player.UserId] then return false end
     local snapshot = clone(data)
     local ok, err = pcall(function()
         store:UpdateAsync("Player_" .. player.UserId, function() return snapshot end)
@@ -73,6 +76,7 @@ function ProfileService.Init()
     Players.PlayerRemoving:Connect(function(player)
         ProfileService.Save(player)
         profiles[player.UserId] = nil
+        loadSucceeded[player.UserId] = nil
     end)
     for _, player in ipairs(Players:GetPlayers()) do task.spawn(ProfileService.Load, player) end
     task.spawn(function()
