@@ -1,28 +1,41 @@
-# Family Roleplay – Roblox Studio Scripts
+# Family Roleplay – Roblox Studio Codebase
 
-Geordnete Sammlung für das Family-Roleplay-Projekt.
+## Enthaltene Module
 
-## Roblox-Studio-Struktur
+- `ProfileService.lua` – Laden/Speichern von Spielerprofilen und Cash-Leaderstat
+- `EconomyService.lua` – Bank einzahlen/abheben und serverseitiges Guthaben
+- `HouseService.lua` – Haus kaufen, freigeben und Gastzugang
+- `FamilyService.lua` – Familie erstellen, einladen, beitreten und verlassen
+- `JobService.lua` – Jobliste, Bewerbung/Jobwahl, XP und Schichtlohn
+- `VehicleService.lua` – Autohaus-Katalog und Fahrzeugkauf
+- `MedicalService.lua` – fiktiver Verletzungsstatus und Behandlung
+- `GamepassService.lua` – Roblox MarketplaceService Besitzprüfung
+- `SpawnService.lua` – Spawnpunkt-Wechsel
+- `AdminService.lua` – Admin-Aktionen über UserId-Allowlist
+- `PlaceableItemService.lua` – einfache Möbelplatzierung im eigenen Grundstück
+- `Bootstrap.server.lua` – initialisiert Profil- und aktivierte Module
+- `RoleplayClient.client.lua` – einfaches Starter-HUD für erste Remote-Aktionen
 
-- `RobloxStudio/ReplicatedStorage/Shared/Config.lua` – zentrale Feature-Schalter
-- `RobloxStudio/ServerScriptService/Bootstrap.server.lua` – sicherer Startpunkt für Server-Services
-- `ServerScriptService/Services/` – Daten, Geld, Häuser, Familien, Jobs, Fahrzeuge und Gesundheit
-- `StarterPlayer/StarterPlayerScripts/` – lokale Bedienoberflächen und Eingaben
-- `StarterGui/` – HUD, Handy, Jobmenü, Hausmenü und Karte
+## Einbau in Roblox Studio
 
-## Funktionsumfang
+1. Erstelle in `ReplicatedStorage` einen Ordner `Shared` und darin ein ModuleScript `Config`. Kopiere `RobloxStudio/ReplicatedStorage/Shared/Config.lua` hinein.
+2. Erstelle in `ServerScriptService` einen Ordner `Services`. Kopiere alle Module aus `RobloxStudio/ServerScriptService/Services/` als ModuleScripts hinein.
+3. Kopiere `Bootstrap.server.lua` als Script direkt in `ServerScriptService`.
+4. Kopiere `RoleplayClient.client.lua` als LocalScript nach `StarterPlayer/StarterPlayerScripts`.
+5. Lege in Workspace einen Ordner `RoleplayHouses` an. Jedes Haus ist ein Model mit Attributen `HouseId` (Text) und `Price` (Number); setze ein PrimaryPart. Lege für Spawnpunkte einen Ordner `RoleplaySpawns` mit BaseParts an.
+6. Aktiviere in Config nur Module, deren Weltobjekte eingerichtet und getestet sind.
+7. Für DataStore-Tests: veröffentliche das Erlebnis und aktiviere unter Game Settings > Security den Studio-API-Zugriff. Teste zuerst in einer separaten Testversion.
 
-Häuser bauen und Hausrechte · Gamepasses · Avatar-Anpassung mit Roblox-Avatar-/Marketplace-Funktionen · Baby-/Familien-Rollenspiel · Jobs und Karriereaufstieg · Bewerbungen · Familien · Privatserver · Spawnpunkte · platzierbare Items · Autos und Autohaus · Geld und Bank · Rollen und Admin · fiktive Verletzungen, Arzt und Rettungsdienst · Navigation · Website-Anbindung.
+## Vor dem Livebetrieb zwingend konfigurieren
 
-## Sicherheitsregeln
+- Ersetze die Gamepass-IDs in Config durch echte IDs aus dem Roblox Creator Dashboard.
+- Trage vertrauenswürdige Roblox UserIds in AdminService ein.
+- Baue Job-Terminals, Hausgrundstücke, Händler und medizinische Stationen in die Karte ein.
+- Richte Team-/Jobberechtigungen und serverseitige Interaktionsprüfungen ein.
+- Teste DataStore-Ausfälle, Respawns, Mehrspielerzugriffe und Exploit-Versuche.
 
-- Geld, Besitz, Hausrechte, Käufe und Jobfortschritt ausschließlich serverseitig prüfen.
-- Der Client darf niemals selbst Geld, Rang, Eigentümer oder Gamepass-Besitz festlegen.
-- Gamepass-Besitz mit Roblox MarketplaceService serverseitig validieren.
-- Persistente Daten mit DataStoreService und Fehlerbehandlung speichern.
-- Keine Passwörter, API-Schlüssel oder geheimen Tokens committen.
-- Waffen und Verletzungen nur als fiktive, Roblox-konforme Spielmechaniken.
+## Wichtige Einschränkungen / ehrlicher Status
 
-## Status
+Dies ist ein modularer Startstand, kein fertig veröffentlichtes Spiel. Hausbesitz, Familienmitgliedschaften und platzierte Möbel sind in dieser ersten Fassung noch nicht vollständig serverübergreifend persistent. Job-Schichtbelohnungen benötigen vor Veröffentlichung eine Terminal-/Zeit-/Cooldown-Prüfung. Das Avatar-Marketplace-Menü, die Baby-Rollenspiel-Interaktionen, Navigation, Privatserver- und Website-Serversteuerung sind noch nicht als vollständige Systeme umgesetzt. Die Config lässt alle Funktionen standardmäßig aus.
 
-Die statische Website liegt im separaten Repository `dresseldj29-sudo/Wensite-GAme` und ist für GitHub Pages vorgesehen. Die Roblox-Spielsysteme sind noch nicht vollständig implementiert. Die Konfiguration schaltet Module standardmäßig aus, bis die jeweiligen Services und Oberflächen fertiggestellt und getestet sind.
+Die Website kann statisch über GitHub Pages laufen. Sie kann Roblox-Server nicht ohne abgesicherte Backend-Schnittstelle herunterfahren oder verwalten. Roblox-konforme Regeln gelten für alle Items und Rollenspielmechaniken.
