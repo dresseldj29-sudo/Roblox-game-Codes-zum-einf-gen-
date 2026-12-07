@@ -24,8 +24,8 @@ new SlashCommandBuilder().setName("kick").setDescription("Kickt ein Mitglied").a
 new SlashCommandBuilder().setName("ban").setDescription("Bannt ein Mitglied").addUserOption(o=>o.setName("mitglied").setDescription("Mitglied").setRequired(true)).addStringOption(o=>o.setName("grund").setDescription("Grund")).setDefaultMemberPermissions(PermissionFlagsBits.BanMembers),
 new SlashCommandBuilder().setName("vorschlag").setDescription("Reicht einen Vorschlag ein").addStringOption(o=>o.setName("text").setDescription("Vorschlag").setRequired(true).setMaxLength(1500)),
 new SlashCommandBuilder().setName("bug").setDescription("Meldet einen Spielfehler").addStringOption(o=>o.setName("beschreibung").setDescription("Fehlerbeschreibung").setRequired(true).setMaxLength(1500)),
-new SlashCommandBuilder().setName("ankündigung").setDescription("Veröffentlicht eine Ankündigung").addStringOption(o=>o.setName("titel").setDescription("Titel").setRequired(true)).addStringOption(o=>o.setName("text").setDescription("Text").setRequired(true)).setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
-new SlashCommandBuilder().setName("update").setDescription("Veröffentlicht ein Spielupdate").addStringOption(o=>o.setName("version").setDescription("Version").setRequired(true)).addStringOption(o=>o.setName("änderungen").setDescription("Änderungen").setRequired(true)).setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+new SlashCommandBuilder().setName("ankuendigung").setDescription("Veröffentlicht eine Ankündigung").addStringOption(o=>o.setName("titel").setDescription("Titel").setRequired(true)).addStringOption(o=>o.setName("text").setDescription("Text").setRequired(true)).setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+new SlashCommandBuilder().setName("update").setDescription("Veröffentlicht ein Spielupdate").addStringOption(o=>o.setName("version").setDescription("Version").setRequired(true)).addStringOption(o=>o.setName("aenderungen").setDescription("Änderungen").setRequired(true)).setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
 new SlashCommandBuilder().setName("roblox-user").setDescription("Zeigt ein öffentliches Roblox-Profil").addStringOption(o=>o.setName("name").setDescription("Roblox-Name").setRequired(true)),
 new SlashCommandBuilder().setName("spielstatus").setDescription("Zeigt Spielname und Spielerzahl"),
 new SlashCommandBuilder().setName("statistik").setDescription("Zeigt Discord-Statistiken"),
@@ -80,10 +80,10 @@ const channel=g.channels.cache.find(c=>c.name===(n==="bug"?"bug-meldungen":"idee
 const msg=await dest.send({embeds:[E(n==="bug"?"🐞 Bug-Meldung":"💡 Community-Vorschlag",i.options.getString(n==="bug"?"beschreibung":"text")).setFooter({text:"Von "+i.user.tag})]});
 if(n==="vorschlag"){await msg.react("👍");await msg.react("👎");}await log(g,n+" von "+i.user.tag);return i.reply({content:"Danke! Veröffentlicht: "+msg.url,ephemeral:true});
 }
-if(n==="ankündigung"||n==="update"){
+if(n==="ankuendigung"||n==="update"){
 if(!m.permissions.has(PermissionFlagsBits.ManageGuild))return i.reply({content:"Keine Berechtigung.",ephemeral:true});
 const channel=g.channels.cache.find(c=>c.name===(n==="update"?"spiel-updates":"ankündigungen"));if(!channel?.isTextBased())return i.reply({content:"Zielkanal fehlt. Nutze /setup-server.",ephemeral:true});
-const version=i.options.getString("version");const title=n==="update"?"🚀 Update "+version:i.options.getString("titel");const body=i.options.getString(n==="update"?"änderungen":"text");
+const version=i.options.getString("version");const title=n==="update"?"🚀 Update "+version:i.options.getString("titel");const body=i.options.getString(n==="update"?"aenderungen":"text");
 const msg=await channel.send({embeds:[E(title,body)]});if(n==="update")addUpdate({version,body,at:Date.now(),url:msg.url});await log(g,"Veröffentlicht: "+title);return i.reply({content:"Veröffentlicht: "+msg.url,ephemeral:true});
 }
 if(n==="roblox-user"){await i.deferReply();try{const u=await robloxUser(i.options.getString("name"));if(!u)return i.editReply("Roblox-Benutzer nicht gefunden.");return i.editReply({embeds:[E("🎮 Roblox-Profil","**Name:** "+u.name+"\n**Anzeigename:** "+u.displayName+"\n**User-ID:** "+u.id+"\n[Profil öffnen](https://www.roblox.com/users/"+u.id+"/profile)")]});}catch(e){return i.editReply("Roblox-Abfrage fehlgeschlagen: "+e.message);}}
