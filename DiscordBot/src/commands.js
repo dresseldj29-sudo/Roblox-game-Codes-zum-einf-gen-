@@ -31,6 +31,7 @@ new SlashCommandBuilder().setName("spielstatus").setDescription("Zeigt Spielname
 new SlashCommandBuilder().setName("statistik").setDescription("Zeigt Discord-Statistiken"),
 new SlashCommandBuilder().setName("warnungen").setDescription("Zeigt gespeicherte Warnungen").addUserOption(o=>o.setName("mitglied").setDescription("Mitglied").setRequired(true)).setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
 new SlashCommandBuilder().setName("game").setDescription("Verbindet und verwaltet dein Roblox-Spiel").setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild).addSubcommand(s=>s.setName("erstellen").setDescription("Registriert dein Roblox-Spiel für Live-Statusupdates").addStringOption(o=>o.setName("universe-id").setDescription("Universe-ID aus dem Roblox Creator Dashboard").setRequired(true)).addChannelOption(o=>o.setName("kanal").setDescription("Kanal für die Live-Spielkarte").addChannelTypes(ChannelType.GuildText))).addSubcommand(s=>s.setName("status").setDescription("Zeigt die gespeicherte Spielverbindung"))
+new SlashCommandBuilder().setName("game-erstellen").setDescription("Verbindet dein Roblox-Spiel und zeigt Live-Statusupdates").setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild).addStringOption(o=>o.setName("universe-id").setDescription("Universe-ID aus dem Roblox Creator Dashboard").setRequired(true)).addChannelOption(o=>o.setName("kanal").setDescription("Kanal für die Live-Spielkarte").addChannelTypes(ChannelType.GuildText)),
 ].map(x=>x.toJSON());
 async function log(guild,text){const ch=process.env.LOG_CHANNEL_ID?await guild.channels.fetch(process.env.LOG_CHANNEL_ID).catch(()=>null):guild.channels.cache.find(c=>c.name==="bot-logs");if(ch?.isTextBased())await ch.send({embeds:[E("📋 Team-Protokoll",text)]}).catch(()=>{});}
 async function ensureRole(guild,name){let r=guild.roles.cache.find(x=>x.name===name);if(!r)r=await guild.roles.create({name,reason:"Family Roleplay setup"});return r;}
@@ -38,6 +39,18 @@ async function ensureChannel(guild,name,type,parent,overwrites){let c=guild.chan
 export async function executeCommand(i){
 const g=i.guild,m=i.member,n=i.commandName;
 if(!g)return i.reply({content:"Nur auf einem Server verfügbar.",ephemeral:true});
+if(n==="game-erstellen"){
+await i.deferReply({ephemeral:true});
+const universeId=i.options.getString("universe-id").trim();
+if(!/^\\d{5,20}$/.test(universeId))return i.editReply("Bitte gib eine gültige Roblox Universe-ID (nur Ziffern) an.");
+const channel=i.options.getChannel("kanal")||g.channels.cache.find(c=>c.name==="server-status"&&c.isTextBased());
+if(!channel?.isTextBased())return i.editReply("Bitte wähle einen Textkanal oder erstelle zuerst #server-status.");
+let data;try{data=await gameStatus(universeId);}catch(e){return i.editReply("Roblox konnte die Universe-ID nicht prüfen: "+e.message);}
+if(!data)return i.editReply("Zu dieser Universe-ID wurde kein öffentliches Roblox-Spiel gefunden. Prüfe die ID und die Veröffentlichungseinstellungen.");
+const card=await channel.send({embeds:[E("🎮 "+data.name,"🔄 Live-Spielstatus wird geladen…\\nUniverse-ID: "+universeId)]});
+setGame(g.id,{universeId,channelId:channel.id,messageId:card.id,gameName:data.name,createdBy:i.user.id,createdAt:Date.now()});
+return i.editReply("Dein Roblox-Spiel **"+data.name+"** wurde verbunden. Die Live-Karte wird ab jetzt automatisch ungefähr jede Minute aktualisiert in "+channel+".");
+}
 if(n==="game"){
 const sub=i.options.getSubcommand();
 if(sub==="erstellen"){
