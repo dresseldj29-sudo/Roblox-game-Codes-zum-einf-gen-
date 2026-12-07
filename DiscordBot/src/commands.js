@@ -43,7 +43,7 @@ const sub=i.options.getSubcommand();
 if(sub==="erstellen"){
 await i.deferReply({ephemeral:true});
 const universeId=i.options.getString("universe-id").trim();
-if(!/^\\d{5,20}$/.test(universeId))return i.editReply("Bitte gib eine gültige Roblox Universe-ID (nur Ziffern) an.");
+if(!/^\d{5,20}$/.test(universeId))return i.editReply("Bitte gib eine gültige Roblox Universe-ID (nur Ziffern) an.");
 const channel=i.options.getChannel("kanal")||g.channels.cache.find(c=>c.name==="server-status"&&c.isTextBased());
 if(!channel?.isTextBased())return i.editReply("Bitte wähle einen Textkanal oder erstelle zuerst #server-status.");
 let data;try{data=await gameStatus(universeId);}catch(e){return i.editReply("Roblox konnte die Universe-ID nicht prüfen: "+e.message);}
