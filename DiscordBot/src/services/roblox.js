@@ -4,8 +4,9 @@ export async function robloxUser(username){
  const u=(await r.json()).data?.[0];if(!u)return null;
  const d=await fetch("https://users.roblox.com/v1/users/"+u.id);if(!d.ok)throw new Error("Roblox profile HTTP "+d.status);return d.json();
 }
-export async function gameStatus(){
- if(!process.env.ROBLOX_UNIVERSE_ID)throw new Error("ROBLOX_UNIVERSE_ID fehlt");
- const r=await fetch("https://games.roblox.com/v1/games?universeIds="+encodeURIComponent(process.env.ROBLOX_UNIVERSE_ID));
- if(!r.ok)throw new Error("Roblox Games API HTTP "+r.status);return (await r.json()).data?.[0]||null;
+export async function gameStatus(universeId=process.env.ROBLOX_UNIVERSE_ID){
+ if(!universeId)throw new Error("Universe-ID fehlt. Nutze /game erstellen.");
+ const r=await fetch("https://games.roblox.com/v1/games?universeIds="+encodeURIComponent(universeId));
+ if(!r.ok)throw new Error("Roblox Games API HTTP "+r.status);
+ return (await r.json()).data?.[0]||null;
 }
