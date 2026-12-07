@@ -26,7 +26,7 @@ Der Bot liegt in `DiscordBot/` und verwendet discord.js v14 sowie eine persisten
 - PORT: HTTP-Port für Healthcheck
 - PUBLIC_BASE_URL: öffentliche Website-/API-Adresse
 
-## Railway
+## Roblox-Spiel mit Discord verbinden\n1. Das Roblox-Erlebnis muss bereits erstellt und veröffentlicht sein.\n2. Kopiere die Universe-ID aus dem Roblox Creator Dashboard (nicht die Place-ID).\n3. Führe im Discord-Server als Administrator `/game erstellen` aus, trage die Universe-ID ein und wähle optional den Kanal.\n4. Der Bot erstellt dort eine Statuskarte und aktualisiert Name, öffentliche Spielerzahl, Besuche und Favoriten ungefähr jede Minute. Mit `/game status` kannst du den aktuellen Status abrufen. Die Verbindung wird dauerhaft im DATA_DIR gespeichert.\n5. Das ist eine Live-Statusanzeige, kein automatisches Veröffentlichen von Roblox-Studio-Code. Zum Veröffentlichen von Spieländerungen ist zusätzlich eine abgesicherte Roblox-Open-Cloud-Pipeline mit Creator-Berechtigung nötig.\n\n## Railway
 Repository verbinden, Root Directory auf `DiscordBot` setzen, Start Command `npm start`. Ein Railway Volume unter `/data` mounten und `DATA_DIR=/data` setzen. Im GitHub-Repository Secret `RAILWAY_DEPLOY_HOOK` mit dem Railway Deploy Hook hinterlegen. CI testet vor dem Deploy. Railway behält das vorherige Deployment für manuelles Rollback; automatische Rollback-Policy muss im Railway-Projekt aktiviert und mit Healthcheck geprüft werden.
 
 ## Sicherheitsgrenzen
