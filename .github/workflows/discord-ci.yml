@@ -1,0 +1,43 @@
+name: Discord bot CI and deploy
+on:
+  push:
+    branches: [main]
+    paths: ['DiscordBot/**']
+  pull_request:
+    paths: ['DiscordBot/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: DiscordBot
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: DiscordBot/package-lock.json
+      - run: npm install
+      - run: node --check src/index.js
+      - run: node --check src/commands.js
+      - run: node --check src/services/store.js
+      - run: node --check src/services/roblox.js
+      - run: npm test
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Railway deployment
+        env:
+          RAILWAY_DEPLOY_HOOK: ${{ secrets.RAILWAY_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$RAILWAY_DEPLOY_HOOK" ]; then
+            echo "RAILWAY_DEPLOY_HOOK not configured; skipping deployment."
+            exit 0
+          fi
+          curl --fail --silent --show-error -X POST "$RAILWAY_DEPLOY_HOOK"
